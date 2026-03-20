@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ──────────────────────────────────────────────────────────────────────
+
+enum TemplateStyle {
+  cinematic
+  energetic
+  aesthetic
+  minimal
+  vlog
+  hype
+}
+
+// ── Template ───────────────────────────────────────────────────────────────────
+
+model Template {
+  id           String        @id @default(cuid())
+  name         String
+  description  String
+  thumbnailUrl String
+
+  // Classification
+  category     String
+  style        TemplateStyle
+  presetId     String
+  tags         String[]
+
+  // Visibility
+  isPublic     Boolean       @default(true)
+
+  // Future extensibility ──────────────────────────────────────────────────────
+  // Paid templates
+  isPaid       Boolean       @default(false)
+  price        Float?
+
+  // Creator uploads
+  creatorId    String?
+
+  // Popularity / ratings
+  usageCount   Int           @default(0)
+  rating       Float?
+  ratingCount  Int           @default(0)
+  // ────────────────────────────────────────────────────────────────────────────
+
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([category])
+  @@index([style])
+  @@index([isPublic, usageCount(sort: Desc)])
+  @@index([creatorId])
+}
+
+// ── User Style Memory ───────────────────────────────────────────────────────
+
+model UserStylePreference {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+
+  // Frequency maps: { "cinematic": 3, "hype": 1, ... }
+  styleFrequency  Json     @default("{}")
+  pacingFrequency Json     @default("{}")
+  colorFrequency  Json     @default("{}")
+  musicFrequency  Json     @default("{}")
+
+  // Aggregate counters
+  viralModeUsages   Int    @default(0)
+  regenerationCount Int    @default(0)
+  captionEditCount  Int    @default(0)
+  totalJobs         Int    @default(0)
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model UserEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // "template_select" | "viral_mode" | "regenerate" | "caption_edit"
+  metadata  Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+}

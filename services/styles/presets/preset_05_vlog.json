@@ -1,0 +1,64 @@
+{
+  "id": "preset_05",
+  "name": "Vlog",
+  "style": "vlog",
+
+  "platform": {
+    "primary": "youtube_shorts",
+    "aspect_ratio": "9:16",
+    "resolution": "1080x1920",
+    "fps": 30,
+    "letterbox": false
+  },
+
+  "color": {
+    "lut": "natural_warm_film",
+    "saturation": 12,
+    "contrast": 10,
+    "shadows": { "lift": 4, "tint": "warm" },
+    "highlights": { "pull": 4, "tint": "warm" },
+    "midtones": { "gamma": 0.03, "tint": "neutral" },
+    "temperature": 18,
+    "vignette": 0.05
+  },
+
+  "transitions": {
+    "primary": "cut",
+    "secondary": "fade",
+    "duration_ms": 200
+  },
+
+  "effects": ["color_grade"],
+
+  "music": {
+    "genre": "upbeat",
+    "bpm_range": [90, 115],
+    "mood": "friendly",
+    "sound_design": "light_background",
+    "reference_tags": ["acoustic-pop", "indie-folk", "feel-good"]
+  },
+
+  "typography": {
+    "font_stack": ["'Inter'", "'Helvetica Neue'", "Arial", "sans-serif"],
+    "weight": "600",
+    "size_scale": "medium",
+    "tracking": "0em",
+    "case": "sentence",
+    "position": "top_left",
+    "animation": "slide_in_left",
+    "color": "#ffffff",
+    "opacity_background": 0.4
+  },
+
+  "camera": {
+    "motion": "pan",
+    "speed_multiplier": 0.6,
+    "stabilisation": false
+  },
+
+  "pacing": {
+    "default": "medium",
+    "avg_clip_duration_s": 3.0,
+    "cut_on_beat": false
+  }
+}

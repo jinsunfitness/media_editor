@@ -1,0 +1,64 @@
+{
+  "id": "preset_03",
+  "name": "Aesthetic",
+  "style": "aesthetic",
+
+  "platform": {
+    "primary": "instagram_feed",
+    "aspect_ratio": "4:5",
+    "resolution": "1080x1350",
+    "fps": 24,
+    "letterbox": false
+  },
+
+  "color": {
+    "lut": "soft_matte_warm",
+    "saturation": -8,
+    "contrast": -12,
+    "shadows": { "lift": 18, "tint": "warm" },
+    "highlights": { "pull": 8, "tint": "warm" },
+    "midtones": { "gamma": 0.04, "tint": "warm" },
+    "temperature": 10,
+    "vignette": 0.12
+  },
+
+  "transitions": {
+    "primary": "fade",
+    "secondary": "fade",
+    "duration_ms": 800
+  },
+
+  "effects": ["color_grade", "glow"],
+
+  "music": {
+    "genre": "chill",
+    "bpm_range": [70, 100],
+    "mood": "dreamy",
+    "sound_design": "soft_ambient",
+    "reference_tags": ["indie", "lo-fi", "ambient-pop", "bedroom-pop"]
+  },
+
+  "typography": {
+    "font_stack": ["'Playfair Display'", "'Didot'", "Georgia", "serif"],
+    "weight": "400",
+    "size_scale": "medium",
+    "tracking": "0.15em",
+    "case": "lowercase",
+    "position": "top_third",
+    "animation": "fade_in_slow",
+    "color": "#f5e6d3",
+    "opacity_background": 0
+  },
+
+  "camera": {
+    "motion": "slow_zoom_out",
+    "speed_multiplier": 0.2,
+    "stabilisation": true
+  },
+
+  "pacing": {
+    "default": "slow",
+    "avg_clip_duration_s": 4.5,
+    "cut_on_beat": false
+  }
+}

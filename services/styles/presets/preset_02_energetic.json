@@ -1,0 +1,64 @@
+{
+  "id": "preset_02",
+  "name": "Energetic",
+  "style": "energetic",
+
+  "platform": {
+    "primary": "tiktok",
+    "aspect_ratio": "9:16",
+    "resolution": "1080x1920",
+    "fps": 30,
+    "letterbox": false
+  },
+
+  "color": {
+    "lut": "vibrant_punch",
+    "saturation": 28,
+    "contrast": 32,
+    "shadows": { "lift": -10, "tint": "neutral" },
+    "highlights": { "pull": -5, "tint": "warm" },
+    "midtones": { "gamma": 0.08, "tint": "neutral" },
+    "temperature": 12,
+    "vignette": 0
+  },
+
+  "transitions": {
+    "primary": "cut",
+    "secondary": "zoom",
+    "duration_ms": 80
+  },
+
+  "effects": ["color_grade", "sharpen"],
+
+  "music": {
+    "genre": "upbeat",
+    "bpm_range": [120, 160],
+    "mood": "hype",
+    "sound_design": "beat_synced_sfx",
+    "reference_tags": ["edm", "phonk", "trap", "bass-heavy"]
+  },
+
+  "typography": {
+    "font_stack": ["'Inter'", "'Helvetica Neue'", "Arial", "sans-serif"],
+    "weight": "800",
+    "size_scale": "xlarge",
+    "tracking": "-0.02em",
+    "case": "uppercase",
+    "position": "center",
+    "animation": "slam",
+    "color": "#ffffff",
+    "opacity_background": 0
+  },
+
+  "camera": {
+    "motion": "pan",
+    "speed_multiplier": 1.0,
+    "stabilisation": false
+  },
+
+  "pacing": {
+    "default": "fast",
+    "avg_clip_duration_s": 1.2,
+    "cut_on_beat": true
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "preset_04",
+  "name": "Minimal",
+  "style": "minimal",
+
+  "platform": {
+    "primary": "instagram_feed",
+    "aspect_ratio": "1:1",
+    "resolution": "1080x1080",
+    "fps": 24,
+    "letterbox": false
+  },
+
+  "color": {
+    "lut": "clean_desaturated",
+    "saturation": -25,
+    "contrast": 6,
+    "shadows": { "lift": 5, "tint": "neutral" },
+    "highlights": { "pull": 5, "tint": "neutral" },
+    "midtones": { "gamma": 0.0, "tint": "neutral" },
+    "temperature": 0,
+    "vignette": 0
+  },
+
+  "transitions": {
+    "primary": "cut",
+    "secondary": "fade",
+    "duration_ms": 400
+  },
+
+  "effects": ["color_grade"],
+
+  "music": {
+    "genre": "chill",
+    "bpm_range": [60, 90],
+    "mood": "calm",
+    "sound_design": "silence_or_ambient",
+    "reference_tags": ["minimal-techno", "ambient", "contemporary-classical"]
+  },
+
+  "typography": {
+    "font_stack": ["'DM Sans'", "'Helvetica Neue'", "Arial", "sans-serif"],
+    "weight": "200",
+    "size_scale": "small",
+    "tracking": "0.35em",
+    "case": "uppercase",
+    "position": "bottom_center",
+    "animation": "fade_in",
+    "color": "#111111",
+    "opacity_background": 0
+  },
+
+  "camera": {
+    "motion": "static",
+    "speed_multiplier": 0,
+    "stabilisation": true
+  },
+
+  "pacing": {
+    "default": "medium",
+    "avg_clip_duration_s": 4.0,
+    "cut_on_beat": false
+  }
+}

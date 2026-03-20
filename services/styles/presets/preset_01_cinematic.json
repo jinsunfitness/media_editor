@@ -1,0 +1,64 @@
+{
+  "id": "preset_01",
+  "name": "Cinematic",
+  "style": "cinematic",
+
+  "platform": {
+    "primary": "instagram_reels",
+    "aspect_ratio": "2.39:1",
+    "resolution": "1080x1920",
+    "fps": 24,
+    "letterbox": true
+  },
+
+  "color": {
+    "lut": "teal_orange_film",
+    "saturation": -15,
+    "contrast": 22,
+    "shadows": { "lift": 8, "tint": "cool" },
+    "highlights": { "pull": 12, "tint": "warm" },
+    "midtones": { "gamma": -0.05, "tint": "neutral" },
+    "temperature": -8,
+    "vignette": 0.25
+  },
+
+  "transitions": {
+    "primary": "fade",
+    "secondary": "cut",
+    "duration_ms": 600
+  },
+
+  "effects": ["color_grade", "blur_background"],
+
+  "music": {
+    "genre": "dramatic",
+    "bpm_range": [55, 85],
+    "mood": "epic",
+    "sound_design": "sparse_ambience",
+    "reference_tags": ["orchestral", "tension", "atmospheric"]
+  },
+
+  "typography": {
+    "font_stack": ["'Cormorant Garamond'", "Georgia", "serif"],
+    "weight": "300",
+    "size_scale": "large",
+    "tracking": "0.2em",
+    "case": "uppercase",
+    "position": "bottom_third",
+    "animation": "fade_in",
+    "color": "#ffffff",
+    "opacity_background": 0
+  },
+
+  "camera": {
+    "motion": "slow_zoom_in",
+    "speed_multiplier": 0.3,
+    "stabilisation": true
+  },
+
+  "pacing": {
+    "default": "slow",
+    "avg_clip_duration_s": 5.5,
+    "cut_on_beat": false
+  }
+}
