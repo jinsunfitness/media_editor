@@ -232,7 +232,8 @@ async function applyColorGrade(
   // shadow lift → gamma (lift > 0 raises shadows, max lift ~20 → gamma ~1.3)
   const shadowLift = typeof color.shadows.lift === "number" ? color.shadows.lift : 0;
   const gamma = 1 + (shadowLift / 100) * 1.5;
-  const clampedGamma = Math.max(0.5, Math.min(2.5, gamma));
+  // sharp.gamma() requires [1.0, 3.0]; values below 1.0 are silently skipped
+  const clampedGamma = Math.max(1.0, Math.min(3.0, gamma));
 
   log.info(
     `color_grade: contrast=${color.contrast} sat=${color.saturation} temp=${color.temperature} gamma=${clampedGamma.toFixed(2)}`

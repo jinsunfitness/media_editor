@@ -225,3 +225,54 @@ describe("imageRenderer — fetchImage URL routing", () => {
     ).rejects.toThrow("Failed to fetch image: 404 Not Found");
   });
 });
+
+describe("imageRenderer — gamma clamp (sharp requires [1.0, 3.0])", () => {
+  // sharp.gamma() throws "Expected number between 1.0 and 3.0" for values outside that
+  // range. Production failure: preset_02 has shadows.lift = -10 → gamma = 0.85.
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    setupSharpForRender();
+    mocks.readFile.mockResolvedValue(IMAGE_BUF);
+    vi.stubGlobal("fetch", mocks.fetchFn);
+  });
+
+  function presetWithLift(lift: number) {
+    return {
+      ...PRESET,
+      color: { ...PRESET.color, shadows: { tint: "none" as const, lift } },
+      effects: ["color_grade"] as string[],
+    };
+  }
+
+  it("clamps negative shadows.lift to gamma 1.0 so sharp does not throw", async () => {
+    await renderImage({
+      imageUrl: "http://localhost:3000/uploads/x.jpg",
+      editPlan: { ...EDIT_PLAN, effects: ["color_grade"] },
+      preset: presetWithLift(-10),
+    });
+    // gamma must be called with a value >= 1.0
+    const gammaArg = mocks.sharpInstance.gamma.mock.calls[0]?.[0] as number;
+    expect(gammaArg).toBeGreaterThanOrEqual(1.0);
+  });
+
+  it("clamps large positive shadows.lift to gamma 3.0", async () => {
+    await renderImage({
+      imageUrl: "http://localhost:3000/uploads/x.jpg",
+      editPlan: { ...EDIT_PLAN, effects: ["color_grade"] },
+      preset: presetWithLift(999),
+    });
+    const gammaArg = mocks.sharpInstance.gamma.mock.calls[0]?.[0] as number;
+    expect(gammaArg).toBeLessThanOrEqual(3.0);
+  });
+
+  it("passes gamma 1.0 when shadows.lift is zero (identity — no shadow adjustment)", async () => {
+    await renderImage({
+      imageUrl: "http://localhost:3000/uploads/x.jpg",
+      editPlan: { ...EDIT_PLAN, effects: ["color_grade"] },
+      preset: presetWithLift(0),
+    });
+    const gammaArg = mocks.sharpInstance.gamma.mock.calls[0]?.[0] as number;
+    expect(gammaArg).toBeCloseTo(1.0);
+  });
+});
