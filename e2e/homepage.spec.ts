@@ -222,3 +222,56 @@ test("POST /api/process-media accepts valid payload and returns jobId", async ({
 
   fs.unlinkSync(testFile);
 });
+
+// ── Render pipeline prerequisites ─────────────────────────────────────────────
+
+test("POST /api/upload returns a URL readable by the renderer (localhost path)", async ({ request }) => {
+  // The imageRenderer reads localhost URLs directly from disk (not via HTTP).
+  // This test verifies that the upload endpoint returns a URL in a format
+  // the renderer can handle: either a relative path (/uploads/...) or a
+  // localhost URL pointing to a file under public/.
+  const testFile = createTestPng();
+  const fileContent = fs.readFileSync(testFile);
+
+  const uploadRes = await request.post("/api/upload", {
+    multipart: {
+      file: {
+        name: "render-test.png",
+        mimeType: "image/png",
+        buffer: fileContent,
+      },
+    },
+  });
+  expect(uploadRes.status()).toBe(200);
+  const body = await uploadRes.json() as { url: string };
+
+  // The returned URL must be either a relative path or a localhost URL —
+  // both are supported by fetchImage in imageRenderer.ts.
+  const isRelative  = body.url.startsWith("/");
+  const isLocalhost = body.url.startsWith("http://localhost") ||
+                      body.url.startsWith("http://127.0.0.1");
+  expect(isRelative || isLocalhost).toBe(true);
+
+  fs.unlinkSync(testFile);
+});
+
+test("POST /api/upload returns a URL with a file extension matching the upload", async ({ request }) => {
+  const testFile = createTestPng();
+  const fileContent = fs.readFileSync(testFile);
+
+  const res = await request.post("/api/upload", {
+    multipart: {
+      file: {
+        name: "check-ext.png",
+        mimeType: "image/png",
+        buffer: fileContent,
+      },
+    },
+  });
+  expect(res.status()).toBe(200);
+  const body = await res.json() as { url: string };
+  // The server preserves the file extension in the returned URL
+  expect(body.url).toMatch(/\.png$/);
+
+  fs.unlinkSync(testFile);
+});

@@ -23,6 +23,8 @@ Rules:
 - A passing CI gate requires both suites green.
 - New AI service functions → unit test in `__tests__/unit/`.
 - New API routes or UI behaviour → E2E test in `e2e/homepage.spec.ts`.
+- **Every bug fix or code change must include tests that cover the specific change.** A change without tests will not be committed.
+- **Run `npm run test:all` before every git commit. Fix all failures before committing.** No exceptions.
 
 ---
 

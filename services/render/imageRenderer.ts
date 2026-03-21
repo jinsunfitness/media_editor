@@ -64,11 +64,26 @@ async function saveOutput(buffer: Buffer, filename: string): Promise<string> {
 // ── Image fetch ────────────────────────────────────────────────────────────────
 
 async function fetchImage(url: string): Promise<Buffer> {
-  if (url.startsWith("/") || url.startsWith("file://")) {
-    // Local path — used in tests / dev
-    const fs = await import("fs/promises");
-    const path = url.startsWith("file://") ? url.slice(7) : join(process.cwd(), "public", url);
-    return fs.readFile(path);
+  const { readFile } = await import("fs/promises");
+
+  if (url.startsWith("file://")) {
+    return readFile(url.slice(7));
+  }
+
+  if (url.startsWith("/")) {
+    return readFile(join(process.cwd(), "public", url));
+  }
+
+  // For localhost URLs (dev uploads), read directly from disk to avoid
+  // depending on the HTTP server being available in the worker process.
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") {
+      const relativePath = parsed.pathname.replace(/^\//, "");
+      return readFile(join(process.cwd(), "public", relativePath));
+    }
+  } catch {
+    // Not a valid URL — fall through to fetch
   }
 
   const response = await fetch(url);
