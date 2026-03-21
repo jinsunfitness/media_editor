@@ -92,14 +92,14 @@ const TextOverlaySchema = z.object({
 });
 
 export const GenerateEditPlanOutputSchema = z.object({
-  clip_structure: z.array(ClipSegmentSchema).min(3).max(5),
+  clip_structure: z.array(ClipSegmentSchema).min(2),
   // Kept as z.string() — the renderers handle unknown values gracefully
   // (unknown transitions → treated as fade; unknown effects → ignored).
   // Using a strict enum here caused repeated failures whenever Claude invented
   // a new name (fade_out, dissolve, etc.).
   transitions: z.array(z.string().min(1)).min(1),
   effects: z.array(z.string().min(1)).min(1),
-  text_overlays: z.array(TextOverlaySchema).max(3).default([]),
+  text_overlays: z.array(TextOverlaySchema).default([]),
   camera_motion: z.enum(["static", "slow_zoom_in", "slow_zoom_out", "pan"]),
 });
 

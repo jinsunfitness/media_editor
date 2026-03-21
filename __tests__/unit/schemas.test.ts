@@ -116,15 +116,15 @@ describe("GenerateEditPlanOutputSchema", () => {
     expect(GenerateEditPlanOutputSchema.safeParse(valid).success).toBe(true);
   });
 
-  it("rejects fewer than 3 clip segments", () => {
+  it("rejects fewer than 2 clip segments", () => {
     const result = GenerateEditPlanOutputSchema.safeParse({
       ...valid,
-      clip_structure: valid.clip_structure.slice(0, 2),
+      clip_structure: valid.clip_structure.slice(0, 1),
     });
     expect(result.success).toBe(false);
   });
 
-  it("rejects more than 5 clip segments", () => {
+  it("accepts more than 5 clip segments (Claude sometimes returns 6+)", () => {
     const result = GenerateEditPlanOutputSchema.safeParse({
       ...valid,
       clip_structure: [
@@ -134,10 +134,10 @@ describe("GenerateEditPlanOutputSchema", () => {
         { start: 12, end: 14, type: "highlight" },
       ],
     });
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
   });
 
-  it("rejects more than 3 text overlays", () => {
+  it("accepts more than 3 text overlays (Claude sometimes returns 4+)", () => {
     const result = GenerateEditPlanOutputSchema.safeParse({
       ...valid,
       text_overlays: [
@@ -147,7 +147,7 @@ describe("GenerateEditPlanOutputSchema", () => {
         { text: "D", start: 3, end: 4 },
       ],
     });
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
   });
 
   it("defaults text_overlays to empty array", () => {

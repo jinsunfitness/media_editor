@@ -89,6 +89,47 @@ describe("generateEditPlan — JSON comment in response (root cause of Render un
   });
 });
 
+describe("generateEditPlan — clip_structure and text_overlays array lengths", () => {
+  // Schema previously had max(5) on clip_structure and max(3) on text_overlays.
+  // Claude violated both in production (job 15). Removed the upper bounds since
+  // the renderers handle any number of segments/overlays.
+  beforeEach(() => vi.clearAllMocks());
+
+  it("accepts clip_structure with more than 5 segments", async () => {
+    const json = JSON.stringify({
+      ...JSON.parse(VALID_EDIT_PLAN_JSON),
+      clip_structure: [
+        { start: 0,    end: 1.5, type: "intro" },
+        { start: 1.5,  end: 5,   type: "main" },
+        { start: 5,    end: 9,   type: "main" },
+        { start: 9,    end: 13,  type: "highlight" },
+        { start: 13,   end: 17,  type: "main" },
+        { start: 17,   end: 20,  type: "ending" },
+      ],
+    });
+    mocks.create.mockResolvedValue(makeApiResponse(json));
+
+    const result = await generateEditPlan(STYLE_INPUT);
+    expect(result.clip_structure).toHaveLength(6);
+  });
+
+  it("accepts text_overlays with more than 3 entries", async () => {
+    const json = JSON.stringify({
+      ...JSON.parse(VALID_EDIT_PLAN_JSON),
+      text_overlays: [
+        { text: "one",   start: 0, end: 1 },
+        { text: "two",   start: 2, end: 3 },
+        { text: "three", start: 4, end: 5 },
+        { text: "four",  start: 6, end: 7 },
+      ],
+    });
+    mocks.create.mockResolvedValue(makeApiResponse(json));
+
+    const result = await generateEditPlan(STYLE_INPUT);
+    expect(result.text_overlays).toHaveLength(4);
+  });
+});
+
 describe("generateEditPlan — transition values (schema accepts any string)", () => {
   // transitions is z.string() — the renderers handle unknown values gracefully.
   // Tests verify the schema passes through whatever Claude returns.
