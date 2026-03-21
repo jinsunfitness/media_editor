@@ -34,7 +34,7 @@ Thumbs.db
 
 # Uploads / rendered media (local dev only)
 public/uploads/
-public/renders/
+public/rendered/
 
 # Playwright test artifacts
 test-results/
