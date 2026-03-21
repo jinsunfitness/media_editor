@@ -1,5 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import { readFile } from "fs/promises";
+import { join } from "path";
 import { anthropic, DEFAULT_MODEL } from "./client";
 import { prompts } from "./prompts";
 import {
@@ -12,6 +14,49 @@ import {
 export type { AnalyzeContentInput, ContentAnalysis };
 
 const { system: SYSTEM_PROMPT, user: USER_PROMPT } = prompts.analyzeContent.v1;
+
+/**
+ * Resolves a media URL into an Anthropic image source.
+ * Local uploads (http://localhost/...) are read from disk and sent as base64.
+ * Public HTTPS URLs are passed through directly.
+ */
+async function resolveImageSource(
+  mediaUrl: string
+): Promise<Anthropic.Base64ImageSource | Anthropic.URLImageSource> {
+  let pathname: string | null = null;
+  try {
+    const parsed = new URL(mediaUrl);
+    if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") {
+      pathname = parsed.pathname;
+    }
+  } catch {
+    // not a URL — treat as local path
+    pathname = mediaUrl;
+  }
+
+  if (pathname) {
+    // Strip leading slash and prepend public dir
+    const relativePath = pathname.replace(/^\//, "");
+    const filePath = join(process.cwd(), "public", relativePath);
+    const data = await readFile(filePath);
+    const base64 = data.toString("base64");
+    const ext = pathname.split(".").pop()?.toLowerCase() ?? "jpeg";
+    const mediaTypeMap: Record<string, Anthropic.Base64ImageSource["media_type"]> = {
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      png: "image/png",
+      gif: "image/gif",
+      webp: "image/webp",
+    };
+    return {
+      type: "base64",
+      media_type: mediaTypeMap[ext] ?? "image/jpeg",
+      data: base64,
+    };
+  }
+
+  return { type: "url", url: mediaUrl };
+}
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -45,16 +90,16 @@ export async function analyzeContent(
   const { mediaUrl, mediaType } = AnalyzeContentInputSchema.parse(input);
 
   // Build user content: images are sent as vision blocks; videos as text context
-  const userContent: Anthropic.MessageParam["content"] =
-    mediaType === "image"
-      ? [
-          {
-            type: "image",
-            source: { type: "url", url: mediaUrl },
-          },
-          { type: "text", text: USER_PROMPT },
-        ]
-      : `${USER_PROMPT}\n\nMedia URL: ${mediaUrl}`;
+  let userContent: Anthropic.MessageParam["content"];
+  if (mediaType === "image") {
+    const imageSource = await resolveImageSource(mediaUrl);
+    userContent = [
+      { type: "image", source: imageSource },
+      { type: "text", text: USER_PROMPT },
+    ];
+  } else {
+    userContent = `${USER_PROMPT}\n\nMedia URL: ${mediaUrl}`;
+  }
 
   try {
     const response = await anthropic.messages.create({
@@ -78,7 +123,7 @@ export async function analyzeContent(
       );
     }
     if (error instanceof Anthropic.BadRequestError) {
-      throw new Error(`Invalid media URL: ${error.message}`);
+      throw new Error(`Invalid media input: ${error.message}`);
     }
     if (error instanceof Anthropic.RateLimitError) {
       throw new Error("Rate limit exceeded. Please try again later.");

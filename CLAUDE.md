@@ -4,6 +4,28 @@ This file tells Claude Code how to work effectively in this repository.
 
 ---
 
+## Testing requirements (mandatory)
+
+**No changes may be pushed to GitHub without passing tests.**
+
+Every commit that changes application code must include or update both unit tests and E2E tests. Run the full suite before committing:
+
+```bash
+npm run test          # Vitest unit tests
+npm run test:e2e      # Playwright E2E tests
+# or both together:
+npm run test:all
+```
+
+Rules:
+- Unit tests live in `__tests__/unit/` and use Vitest + `vi.hoisted()` for mocks.
+- E2E tests live in `e2e/` and use Playwright (requires `npm run dev` running).
+- A passing CI gate requires both suites green.
+- New AI service functions → unit test in `__tests__/unit/`.
+- New API routes or UI behaviour → E2E test in `e2e/homepage.spec.ts`.
+
+---
+
 ## Project overview
 
 Next.js 14 (App Router) + BullMQ + Redis + PostgreSQL. An AI photo/video editor that runs a multi-step Claude pipeline to analyse media, decide style, generate an edit plan, render the output, and write a social caption.
