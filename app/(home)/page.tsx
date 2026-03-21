@@ -109,8 +109,8 @@ export default function Home() {
       hashtags: result.caption?.hashtags ?? [],
       submittedUrl: state.submittedUrl,
       mediaType: state.mediaType,
-      analysis: (result as unknown as { analysis: unknown }).analysis ?? null,
-      style: (result as unknown as { style: unknown }).style ?? null,
+      analysis: result.analysis ?? null,
+      style: result.style ?? null,
       regenerating: false,
     });
   }

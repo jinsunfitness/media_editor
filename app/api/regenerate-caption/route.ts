@@ -6,12 +6,10 @@ const BodySchema = z.object({
   analysis: z.object({
     content_type: z.string(),
     mood: z.string(),
-    style: z.string(),
     setting: z.string(),
-  }),
+  }).passthrough(),
   style: z.object({
     style: z.string().optional(),
-    mood: z.string().optional(),
   }).passthrough().optional(),
   mode: z.enum(["normal", "viral"]).optional().default("normal"),
 });
@@ -30,7 +28,7 @@ export async function POST(req: NextRequest) {
     const result = await generateCaption({
       content_type: analysis.content_type,
       mood: analysis.mood,
-      style: analysis.style,
+      style: parsed.data.style?.style ?? "normal",
       setting: analysis.setting,
       mode,
     });

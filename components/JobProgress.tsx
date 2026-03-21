@@ -9,6 +9,21 @@ export interface JobResult {
     hashtags: string[];
     platform_notes?: string;
   } | null;
+  analysis?: {
+    content_type: string;
+    mood: string;
+    setting: string;
+    subject: string;
+    time_of_day: string;
+  } | null;
+  style?: {
+    style: string;
+    pacing: string;
+    color_tone: string;
+    music_style: string;
+    confidence: number;
+    reason: string;
+  } | null;
 }
 
 interface JobResponse {
