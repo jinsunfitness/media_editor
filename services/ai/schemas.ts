@@ -93,7 +93,7 @@ const TextOverlaySchema = z.object({
 
 export const GenerateEditPlanOutputSchema = z.object({
   clip_structure: z.array(ClipSegmentSchema).min(3).max(5),
-  transitions: z.array(z.enum(["cut", "fade", "zoom"])).min(1),
+  transitions: z.array(z.enum(["cut", "fade", "zoom", "hard_cut", "whip_pan", "fade_to_black"])).min(1),
   effects: z
     .array(z.enum(["color_grade", "slow_motion", "blur_background", "sharpen", "glow"]))
     .min(1),

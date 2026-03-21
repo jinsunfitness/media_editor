@@ -137,7 +137,7 @@ Return ONLY JSON:
     { "start": 12, "end": 20, "type": "highlight" },
     { "start": 20, "end": 25, "type": "ending" }
   ],
-  "transitions": ["cut", "fade"],
+  "transitions": ["cut", "fade"],   // allowed: "cut" | "fade" | "zoom" | "hard_cut" | "whip_pan" | "fade_to_black"
   "effects": ["color_grade", "sharpen"],
   "text_overlays": [
     { "text": "3 words max", "start": 1, "end": 3 }
