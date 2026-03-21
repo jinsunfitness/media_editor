@@ -82,10 +82,14 @@ export async function generateEditPlan(
   try {
     const response = await anthropic.messages.create({
       model: DEFAULT_MODEL,
-      max_tokens: 512,
+      max_tokens: 1024,
       system: systemPrompt,
       messages: [{ role: "user", content: userPrompt }],
     });
+
+    if (response.stop_reason === "max_tokens") {
+      throw new Error("Response truncated (max_tokens reached) — increase max_tokens");
+    }
 
     const textBlock = response.content.find((b) => b.type === "text");
     if (!textBlock || textBlock.type !== "text") {
