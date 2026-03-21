@@ -17,7 +17,8 @@ const { system: SYSTEM_PROMPT, user: USER_PROMPT } = prompts.analyzeContent.v1;
 
 /**
  * Resolves a media URL into an Anthropic image source.
- * Local uploads (http://localhost/...) are read from disk and sent as base64.
+ * Any non-HTTPS URL (localhost, 127.0.0.1, LAN IPs like 192.168.x.x) is read
+ * from disk and sent as base64 — Claude only accepts HTTPS URLs.
  * Public HTTPS URLs are passed through directly.
  */
 async function resolveImageSource(
@@ -26,7 +27,7 @@ async function resolveImageSource(
   let pathname: string | null = null;
   try {
     const parsed = new URL(mediaUrl);
-    if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") {
+    if (parsed.protocol !== "https:") {
       pathname = parsed.pathname;
     }
   } catch {

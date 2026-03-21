@@ -6,6 +6,7 @@
  *                            the localhost URL to the Claude API, which would
  *                            reject it with "Only HTTPS URLs are supported")
  *   - http://127.0.0.1:... → same: reads from disk as base64
+ *   - http://192.168.x.x:... → same: any non-HTTPS URL reads from disk
  *   - https://...          → passes URL directly (no disk read)
  *
  * This is the class of bug that produced the recurring
@@ -99,6 +100,25 @@ describe("analyzeContent — resolveImageSource URL routing", () => {
       (b: { type: string }) => b.type === "image"
     );
     expect(imageBlock.source.type).toBe("base64");
+  });
+
+  it("reads from disk for LAN IP URL (e.g. 192.168.x.x) — never passes it to Claude", async () => {
+    await analyzeContent({
+      mediaUrl:  "http://192.168.0.112:3000/uploads/photo.png",
+      mediaType: "image",
+    });
+
+    expect(mocks.readFile).toHaveBeenCalledWith(
+      expect.stringContaining("uploads/photo.png")
+    );
+
+    const callArg = mocks.create.mock.calls[0][0];
+    const imageBlock = callArg.messages[0].content.find(
+      (b: { type: string }) => b.type === "image"
+    );
+    expect(imageBlock).toBeDefined();
+    expect(imageBlock.source.type).toBe("base64");
+    expect(imageBlock.source).not.toHaveProperty("url");
   });
 
   it("passes https:// URL directly without reading from disk", async () => {
