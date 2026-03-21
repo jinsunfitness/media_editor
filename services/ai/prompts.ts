@@ -118,6 +118,11 @@ EFFECT PRINCIPLES
 - sharpen for action, sport, detail shots — avoid on soft aesthetic content
 - glow sparingly — only for beauty, aesthetic, or dreamy content
 
+VALID VALUES (use only these exact strings)
+- transitions: "cut", "fade", "zoom", "hard_cut", "whip_pan", "fade_to_black"
+- effects: "color_grade", "slow_motion", "blur_background", "sharpen", "glow"
+- camera_motion: "static", "slow_zoom_in", "slow_zoom_out", "pan"
+
 TEXT OVERLAY PRINCIPLES
 - Words should enhance, not explain. Trust the visuals.
 - Maximum 3 words per overlay. Never full sentences.

@@ -89,32 +89,13 @@ describe("generateEditPlan — JSON comment in response (root cause of Render un
   });
 });
 
-describe("generateEditPlan — transition enum values", () => {
+describe("generateEditPlan — transition values (schema accepts any string)", () => {
+  // transitions is z.string() — the renderers handle unknown values gracefully.
+  // Tests verify the schema passes through whatever Claude returns.
   beforeEach(() => vi.clearAllMocks());
 
-  it("accepts extended transition names (hard_cut, whip_pan, fade_to_black)", async () => {
-    const json = JSON.stringify({
-      ...JSON.parse(VALID_EDIT_PLAN_JSON),
-      transitions: ["hard_cut", "whip_pan", "fade_to_black"],
-    });
-    mocks.create.mockResolvedValue(makeApiResponse(json));
-
-    const result = await generateEditPlan(STYLE_INPUT);
-    expect(result.transitions).toEqual(["hard_cut", "whip_pan", "fade_to_black"]);
-  });
-
-  it("throws on completely unknown transition names", async () => {
-    const json = JSON.stringify({
-      ...JSON.parse(VALID_EDIT_PLAN_JSON),
-      transitions: ["dissolve_unknown_xyz"],
-    });
-    mocks.create.mockResolvedValue(makeApiResponse(json));
-
-    await expect(generateEditPlan(STYLE_INPUT)).rejects.toThrow(/schema/i);
-  });
-
-  it("accepts all originally supported transition values", async () => {
-    for (const transition of ["cut", "fade", "zoom"]) {
+  it("accepts all standard transition values", async () => {
+    for (const transition of ["cut", "fade", "zoom", "hard_cut", "whip_pan", "fade_to_black"]) {
       const json = JSON.stringify({
         ...JSON.parse(VALID_EDIT_PLAN_JSON),
         transitions: [transition],
@@ -124,6 +105,30 @@ describe("generateEditPlan — transition enum values", () => {
       const result = await generateEditPlan(STYLE_INPUT);
       expect(result.transitions).toContain(transition);
     }
+  });
+
+  it("accepts fade_out and other novel Claude-invented transition names", async () => {
+    // These values kept causing schema rejections before the enum was loosened.
+    for (const transition of ["fade_out", "dissolve", "wipe", "flash"]) {
+      const json = JSON.stringify({
+        ...JSON.parse(VALID_EDIT_PLAN_JSON),
+        transitions: [transition],
+      });
+      mocks.create.mockResolvedValue(makeApiResponse(json));
+
+      const result = await generateEditPlan(STYLE_INPUT);
+      expect(result.transitions).toContain(transition);
+    }
+  });
+
+  it("throws when transitions array is empty", async () => {
+    const json = JSON.stringify({
+      ...JSON.parse(VALID_EDIT_PLAN_JSON),
+      transitions: [],
+    });
+    mocks.create.mockResolvedValue(makeApiResponse(json));
+
+    await expect(generateEditPlan(STYLE_INPUT)).rejects.toThrow(/schema/i);
   });
 });
 
