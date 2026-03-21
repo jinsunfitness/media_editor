@@ -24,10 +24,31 @@ function safeParseJSON(text: string): unknown {
   try {
     return JSON.parse(stripped);
   } catch {
-    const match = stripped.match(/\{[\s\S]*\}/);
-    if (match) {
-      return JSON.parse(match[0]);
+    // Claude sometimes appends prose after the JSON object. Find the first
+    // complete '{...}' by counting braces, respecting string literals so that
+    // braces inside values don't confuse the depth counter.
+    const start = stripped.indexOf("{");
+    if (start === -1) throw new Error("Response did not contain valid JSON");
+
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+
+    for (let i = start; i < stripped.length; i++) {
+      const ch = stripped[i];
+      if (escaped) { escaped = false; continue; }
+      if (ch === "\\") { escaped = true; continue; }
+      if (ch === '"') { inString = !inString; continue; }
+      if (inString) continue;
+      if (ch === "{") depth++;
+      else if (ch === "}") {
+        depth--;
+        if (depth === 0) {
+          return JSON.parse(stripped.slice(start, i + 1));
+        }
+      }
     }
+
     throw new Error("Response did not contain valid JSON");
   }
 }

@@ -1,9 +1,10 @@
 /**
  * Unit tests for services/ai/generateEditPlan.ts
  *
- * Covers the two recurring "Render unavailable" failure modes:
+ * Covers the three recurring "Render unavailable" failure modes:
  *  1. Claude returns JSON with inline comments (// ...) — safeParseJSON crashes
  *  2. Claude returns unrecognised transition names — Zod schema rejects
+ *  3. Claude appends prose after the JSON — greedy regex fallback fails
  *
  * The Anthropic client is fully mocked so no network calls are made.
  */
@@ -123,6 +124,30 @@ describe("generateEditPlan — transition enum values", () => {
       const result = await generateEditPlan(STYLE_INPUT);
       expect(result.transitions).toContain(transition);
     }
+  });
+});
+
+describe("generateEditPlan — trailing text after JSON", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("succeeds when Claude appends explanation prose after the JSON", async () => {
+    const withTrailingProse =
+      VALID_EDIT_PLAN_JSON +
+      "\n\nNote: I kept all clips under 2s for fast pacing.";
+    mocks.create.mockResolvedValue(makeApiResponse(withTrailingProse));
+
+    const result = await generateEditPlan(STYLE_INPUT);
+    expect(result.transitions).toEqual(["cut", "fade"]);
+  });
+
+  it("succeeds when trailing prose contains braces", async () => {
+    const withBracesInTrailingText =
+      VALID_EDIT_PLAN_JSON +
+      "\n\nNote: used {fast} cuts for impact.";
+    mocks.create.mockResolvedValue(makeApiResponse(withBracesInTrailingText));
+
+    const result = await generateEditPlan(STYLE_INPUT);
+    expect(result.camera_motion).toBe("static");
   });
 });
 
