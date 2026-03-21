@@ -1,0 +1,147 @@
+/**
+ * Unit tests for services/ai/generateEditPlan.ts
+ *
+ * Covers the two recurring "Render unavailable" failure modes:
+ *  1. Claude returns JSON with inline comments (// ...) — safeParseJSON crashes
+ *  2. Claude returns unrecognised transition names — Zod schema rejects
+ *
+ * The Anthropic client is fully mocked so no network calls are made.
+ */
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+// ── Hoisted mocks ─────────────────────────────────────────────────────────────
+
+const mocks = vi.hoisted(() => ({
+  create: vi.fn(),
+}));
+
+vi.mock("@/services/ai/client", () => ({
+  anthropic: { messages: { create: mocks.create } },
+  DEFAULT_MODEL: "claude-test",
+}));
+
+// ── Import after mocks ────────────────────────────────────────────────────────
+
+import { generateEditPlan } from "@/services/ai/generateEditPlan";
+
+// ── Fixtures ──────────────────────────────────────────────────────────────────
+
+const STYLE_INPUT = {
+  style: { style: "hype", pacing: "fast", color_tone: "high_contrast", music_style: "upbeat" },
+  mode: "normal" as const,
+};
+
+/** Minimal valid edit plan JSON string */
+const VALID_EDIT_PLAN_JSON = JSON.stringify({
+  clip_structure: [
+    { start: 0,  end: 1.5, type: "intro" },
+    { start: 1.5, end: 8,  type: "main" },
+    { start: 8,  end: 12,  type: "highlight" },
+    { start: 12, end: 15,  type: "ending" },
+  ],
+  transitions: ["cut", "fade"],
+  effects: ["color_grade", "sharpen"],
+  text_overlays: [],
+  camera_motion: "static",
+});
+
+function makeApiResponse(text: string) {
+  return {
+    content: [{ type: "text", text }],
+    stop_reason: "end_turn",
+  };
+}
+
+// ── Tests ─────────────────────────────────────────────────────────────────────
+
+describe("generateEditPlan — JSON comment in response (root cause of Render unavailable)", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("throws when Claude returns JSON with inline // comments", async () => {
+    // This is exactly what broke in production: the prompt example contained
+    // a // comment and Claude echoed it back, making the JSON unparseable.
+    const jsonWithComment = `{
+  "clip_structure": [
+    { "start": 0, "end": 1.5, "type": "intro" },
+    { "start": 1.5, "end": 8, "type": "main" },
+    { "start": 8, "end": 12, "type": "highlight" },
+    { "start": 12, "end": 15, "type": "ending" }
+  ],
+  "transitions": ["cut", "fade"],   // allowed: "cut" | "fade" | "zoom"
+  "effects": ["color_grade", "sharpen"],
+  "text_overlays": [],
+  "camera_motion": "static"
+}`;
+    mocks.create.mockResolvedValue(makeApiResponse(jsonWithComment));
+
+    await expect(generateEditPlan(STYLE_INPUT)).rejects.toThrow();
+  });
+
+  it("succeeds when Claude returns clean JSON without comments", async () => {
+    mocks.create.mockResolvedValue(makeApiResponse(VALID_EDIT_PLAN_JSON));
+
+    const result = await generateEditPlan(STYLE_INPUT);
+
+    expect(result.transitions).toEqual(["cut", "fade"]);
+    expect(result.effects).toContain("color_grade");
+    expect(result.clip_structure).toHaveLength(4);
+  });
+});
+
+describe("generateEditPlan — transition enum values", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("accepts extended transition names (hard_cut, whip_pan, fade_to_black)", async () => {
+    const json = JSON.stringify({
+      ...JSON.parse(VALID_EDIT_PLAN_JSON),
+      transitions: ["hard_cut", "whip_pan", "fade_to_black"],
+    });
+    mocks.create.mockResolvedValue(makeApiResponse(json));
+
+    const result = await generateEditPlan(STYLE_INPUT);
+    expect(result.transitions).toEqual(["hard_cut", "whip_pan", "fade_to_black"]);
+  });
+
+  it("throws on completely unknown transition names", async () => {
+    const json = JSON.stringify({
+      ...JSON.parse(VALID_EDIT_PLAN_JSON),
+      transitions: ["dissolve_unknown_xyz"],
+    });
+    mocks.create.mockResolvedValue(makeApiResponse(json));
+
+    await expect(generateEditPlan(STYLE_INPUT)).rejects.toThrow(/schema/i);
+  });
+
+  it("accepts all originally supported transition values", async () => {
+    for (const transition of ["cut", "fade", "zoom"]) {
+      const json = JSON.stringify({
+        ...JSON.parse(VALID_EDIT_PLAN_JSON),
+        transitions: [transition],
+      });
+      mocks.create.mockResolvedValue(makeApiResponse(json));
+
+      const result = await generateEditPlan(STYLE_INPUT);
+      expect(result.transitions).toContain(transition);
+    }
+  });
+});
+
+describe("generateEditPlan — JSON wrapped in markdown fences", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("parses JSON inside ```json fences", async () => {
+    const fenced = `\`\`\`json\n${VALID_EDIT_PLAN_JSON}\n\`\`\``;
+    mocks.create.mockResolvedValue(makeApiResponse(fenced));
+
+    const result = await generateEditPlan(STYLE_INPUT);
+    expect(result.camera_motion).toBe("static");
+  });
+
+  it("parses JSON inside plain ``` fences", async () => {
+    const fenced = `\`\`\`\n${VALID_EDIT_PLAN_JSON}\n\`\`\``;
+    mocks.create.mockResolvedValue(makeApiResponse(fenced));
+
+    const result = await generateEditPlan(STYLE_INPUT);
+    expect(result.camera_motion).toBe("static");
+  });
+});
